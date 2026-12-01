@@ -18,9 +18,14 @@ jobs:
   valider:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # nécessaire pour comparer avec la branche cible
+      # Le dépôt utilise des empreintes SHA-256 : actions/checkout initialise un
+      # dépôt SHA-1 et échoue au fetch. On clone donc à la main (git clone détecte
+      # le format), puis on se place sur le commit de fusion de la PR.
+      - name: Récupérer le dépôt
+        run: |
+          git clone --quiet "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git fetch --quiet origin "+refs/pull/${{ github.event.number }}/merge:refs/remotes/pull/merge"
+          git checkout --quiet --detach refs/remotes/pull/merge
 
       - uses: actions/setup-python@v5
         with:

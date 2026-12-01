@@ -19,7 +19,11 @@ jobs:
   construire:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Clone manuel : actions/checkout ne gère pas les dépôts SHA-256 (voir valider-pr.yml).
+      - name: Récupérer le dépôt
+        run: |
+          git clone --quiet "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git checkout --quiet --detach "$GITHUB_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
