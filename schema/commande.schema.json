@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enzopao-epsi/TRDE512-Integration-continue-atelier-1/schema/commande.schema.json",
+  "title": "Fiche de commande CheatOps",
+  "description": "Une fiche décrit une seule commande. Un fichier YAML = une fiche.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "outil", "titre", "commande", "explication", "exemple", "risque", "auteur"],
+  "properties": {
+    "id": {
+      "description": "Identifiant unique en kebab-case, préfixé par l'outil. Doit correspondre au nom du fichier.",
+      "type": "string",
+      "pattern": "^(linux|powershell|cisco-ios|docker|postgresql)-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "outil": {
+      "description": "Outil concerné. Doit correspondre au dossier parent.",
+      "enum": ["linux", "powershell", "cisco-ios", "docker", "postgresql"]
+    },
+    "titre": { "type": "string", "minLength": 10, "maxLength": 90 },
+    "commande": { "description": "La commande, sur une seule ligne.", "type": "string", "minLength": 2, "maxLength": 200, "pattern": "^[^\\n]+$" },
+    "explication": { "type": "string", "minLength": 30, "maxLength": 800 },
+    "exemple": { "description": "Exemple réel d'utilisation, avec sa sortie si utile.", "type": "string", "minLength": 5 },
+    "risque": {
+      "description": "aucun = lecture seule ; prudence = modifie l'état ; destructif = perte de données ou coupure possible.",
+      "enum": ["aucun", "prudence", "destructif"]
+    },
+    "avertissement": {
+      "description": "Obligatoire si risque vaut prudence ou destructif.",
+      "type": "string", "minLength": 20
+    },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "maxItems": 6, "uniqueItems": true },
+    "auteur": { "description": "Pseudo GitHub de l'auteur, sans @.", "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+    "sources": { "type": "array", "items": { "type": "string", "format": "uri" } }
+  },
+  "if": { "properties": { "risque": { "enum": ["prudence", "destructif"] } } },
+  "then": { "required": ["avertissement"] }
+}
