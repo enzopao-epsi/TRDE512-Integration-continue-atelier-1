@@ -1,0 +1,13 @@
+id: linux-ss-ports-ecoute
+outil: linux
+titre: Lister les ports en écoute et les processus associés
+commande: ss -tulpn
+explication: >
+  Affiche les sockets TCP (-t) et UDP (-u) en écoute (-l), avec le processus
+  propriétaire (-p) et sans résolution de noms (-n). Remplace netstat -tulpn.
+exemple: |
+  $ sudo ss -tulpn | grep :443
+  tcp LISTEN 0 511 0.0.0.0:443 0.0.0.0:* users:(("nginx",pid=812,fd=6))
+risque: aucun
+tags: [reseau, diagnostic]
+auteur: equipe-cheatops

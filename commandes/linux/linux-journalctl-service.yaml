@@ -1,0 +1,12 @@
+id: linux-journalctl-service
+outil: linux
+titre: Suivre les journaux d'un service systemd en direct
+commande: journalctl -u <service> -f --since "10 min ago"
+explication: >
+  Filtre le journal systemd sur une unité (-u), affiche les entrées des dix
+  dernières minutes (--since) puis continue à afficher les nouvelles lignes (-f).
+exemple: |
+  $ journalctl -u nginx -f --since "10 min ago"
+risque: aucun
+tags: [systemd, logs]
+auteur: equipe-cheatops

@@ -59,7 +59,7 @@ exemple: |
   tcp LISTEN 0 511 0.0.0.0:443 0.0.0.0:* users:(("nginx",pid=812,fd=6))
 risque: aucun
 tags: [reseau, diagnostic]
-auteur: github-pseudo
+auteur: equipe-cheatops
 ```
 
 ## Maquette

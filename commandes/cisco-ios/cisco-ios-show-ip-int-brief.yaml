@@ -1,0 +1,14 @@
+id: cisco-ios-show-ip-int-brief
+outil: cisco-ios
+titre: Afficher l'état et l'adresse IP de toutes les interfaces
+commande: show ip interface brief
+explication: >
+  Résumé d'une ligne par interface : adresse IP, état administratif (Status)
+  et état du protocole (Protocol). Premier réflexe pour diagnostiquer un lien.
+exemple: |
+  R1# show ip interface brief
+  Interface          IP-Address   OK? Method Status  Protocol
+  GigabitEthernet0/0 192.168.1.1  YES manual up      up
+risque: aucun
+tags: [reseau, diagnostic]
+auteur: equipe-cheatops

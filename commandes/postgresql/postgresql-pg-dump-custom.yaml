@@ -1,0 +1,13 @@
+id: postgresql-pg-dump-custom
+outil: postgresql
+titre: Sauvegarder une base au format compressé restaurable
+commande: pg_dump -Fc -d <base> -f <base>.dump
+explication: >
+  Produit une sauvegarde au format custom (-Fc), compressée, qui permet une
+  restauration sélective (tables, schémas) et parallèle avec pg_restore -j.
+exemple: |
+  $ pg_dump -Fc -d facturation -f facturation_2026-12-01.dump
+  $ pg_restore -l facturation_2026-12-01.dump | head
+risque: aucun
+tags: [sauvegarde]
+auteur: equipe-cheatops

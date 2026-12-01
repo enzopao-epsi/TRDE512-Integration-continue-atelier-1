@@ -1,0 +1,13 @@
+id: powershell-test-netconnection
+outil: powershell
+titre: Tester l'ouverture d'un port TCP distant
+commande: Test-NetConnection -ComputerName <hote> -Port <port>
+explication: >
+  Équivalent PowerShell d'un telnet ou nc -zv : résout le nom, teste le ping
+  puis tente une connexion TCP. TcpTestSucceeded indique si le port répond.
+exemple: |
+  PS> Test-NetConnection -ComputerName srv-sql01 -Port 1433
+  TcpTestSucceeded : True
+risque: aucun
+tags: [reseau, diagnostic]
+auteur: equipe-cheatops
