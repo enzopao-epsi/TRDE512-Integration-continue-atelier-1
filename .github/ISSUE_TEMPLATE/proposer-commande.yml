@@ -1,0 +1,37 @@
+# Parcours sans Git : le contributeur remplit ce formulaire, un mainteneur
+# (ou le skill IA contribuer-commande) transforme l'issue en PR.
+name: Proposer une commande
+description: Proposer une fiche sans passer par Git
+title: "[proposition] "
+labels: [proposition]
+body:
+  - type: dropdown
+    id: outil
+    attributes:
+      label: Outil
+      options: [linux, powershell, cisco-ios, docker, postgresql]
+    validations: { required: true }
+  - type: input
+    id: commande
+    attributes:
+      label: Commande
+      placeholder: ss -tulpn
+    validations: { required: true }
+  - type: textarea
+    id: explication
+    attributes:
+      label: Explication
+      description: Que fait la commande, que signifient ses options ?
+    validations: { required: true }
+  - type: textarea
+    id: exemple
+    attributes:
+      label: Exemple réel
+      render: shell
+    validations: { required: true }
+  - type: dropdown
+    id: risque
+    attributes:
+      label: Niveau de risque
+      options: [aucun, prudence, destructif]
+    validations: { required: true }
