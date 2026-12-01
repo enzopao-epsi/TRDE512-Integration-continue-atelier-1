@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  Maquette statique de CheatOps (étape 2 de l'atelier).
+  Page unique, sans dépendance : accueil (recherche + filtres par outil)
+  à gauche, aperçu d'une fiche ouverte à droite.
+  Elle sert de référence visuelle pour le thème MkDocs du site réel.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheatOps — maquette</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #161c24; --line: #263040; --text: #d8dee9;
+    --muted: #8b97a8; --accent: #3ddc97; --warn: #ffb454; --danger: #ff6b6b;
+    --mono: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 32px;
+           border-bottom: 1px solid var(--line); background: var(--panel); }
+  .logo { font-family: var(--mono); font-weight: 700; font-size: 20px; }
+  .logo span { color: var(--accent); }
+  nav a { color: var(--muted); text-decoration: none; margin-right: 18px; }
+  nav a.on { color: var(--text); }
+  .cta { margin-left: auto; background: var(--accent); color: #062014; padding: 7px 14px;
+         border-radius: 6px; font-weight: 600; text-decoration: none; }
+  main { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; padding: 28px 32px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .search { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line);
+            background: var(--panel); color: var(--text); font-family: var(--mono); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--muted); }
+  .chip.on { border-color: var(--accent); color: var(--accent); }
+  .card { border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+          padding: 12px 14px; margin-bottom: 10px; }
+  .card.sel { border-color: var(--accent); }
+  .card .row { display: flex; justify-content: space-between; gap: 12px; }
+  code, pre { font-family: var(--mono); }
+  .card code { color: var(--accent); }
+  .tool { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .risk { font-size: 12px; padding: 1px 8px; border-radius: 4px; }
+  .r0 { background: #1d3a2d; color: var(--accent); }
+  .r1 { background: #3d2f17; color: var(--warn); }
+  .r2 { background: #40191b; color: var(--danger); }
+  .sheet { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 22px; }
+  .sheet h2 { margin: 4px 0 12px; font-size: 20px; }
+  pre { background: #0b0f14; border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow-x: auto; }
+  .alert { border-left: 4px solid var(--danger); background: #2a1416; padding: 10px 14px;
+           border-radius: 4px; margin: 14px 0; }
+  .meta { color: var(--muted); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+  .meta a { color: var(--accent); }
+  footer { padding: 16px 32px; color: var(--muted); border-top: 1px solid var(--line); font-size: 13px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 20px 16px; } header { padding: 12px 16px; flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">cheat<span>ops</span>_</div>
+  <nav><a class="on" href="#">Fiches</a><a href="#">Outils</a><a href="#">Nouveautés</a><a href="#">Contribuer</a></nav>
+  <a class="cta" href="#">+ Proposer une commande</a>
+</header>
+
+<main>
+  <!-- Colonne gauche : recherche et liste des fiches -->
+  <section>
+    <h1>La bonne commande, tout de suite.</h1>
+    <p class="sub">412 fiches relues par la communauté · Linux · PowerShell · Cisco IOS · Docker · PostgreSQL</p>
+    <input class="search" value="ports en écoute" aria-label="Rechercher une commande">
+    <div class="chips">
+      <span class="chip on">Tous</span><span class="chip">Linux</span><span class="chip">PowerShell</span>
+      <span class="chip">Cisco IOS</span><span class="chip">Docker</span><span class="chip">PostgreSQL</span>
+    </div>
+
+    <div class="card sel">
+      <div class="row"><span class="tool">Linux</span><span class="risk r0">sans risque</span></div>
+      <code>ss -tulpn</code><div>Lister les ports en écoute et les processus associés</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="tool">PowerShell</span><span class="risk r0">sans risque</span></div>
+      <code>Get-NetTCPConnection -State Listen</code><div>Ports TCP en écoute sous Windows</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="tool">Cisco IOS</span><span class="risk r0">sans risque</span></div>
+      <code>show control-plane host open-ports</code><div>Ports ouverts sur le routeur lui-même</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="tool">Docker</span><span class="risk r1">prudence</span></div>
+      <code>docker system prune -a</code><div>Supprimer images, conteneurs et réseaux inutilisés</div>
+    </div>
+  </section>
+
+  <!-- Colonne droite : fiche détaillée -->
+  <article class="sheet">
+    <span class="tool">Linux · réseau · diagnostic</span>
+    <h2>Lister les ports en écoute et les processus associés</h2>
+    <pre>ss -tulpn</pre>
+    <p>Affiche les sockets TCP (<code>-t</code>) et UDP (<code>-u</code>) en écoute (<code>-l</code>),
+       avec le processus propriétaire (<code>-p</code>) et sans résolution de noms (<code>-n</code>).
+       Remplace <code>netstat -tulpn</code>.</p>
+    <strong>Exemple</strong>
+    <pre>$ sudo ss -tulpn | grep :443
+tcp LISTEN 0 511 0.0.0.0:443 0.0.0.0:* users:(("nginx",pid=812,fd=6))</pre>
+    <div class="alert"><strong>Exemple d'avertissement</strong> (affiché sur les fiches à risque) :
+      cette commande supprime des données de façon irréversible. Vérifiez la cible avant d'exécuter.</div>
+    <div class="meta">
+      <span>Proposé par <a href="#">@enzopao-epsi</a></span>
+      <span>Relu par 2 modérateurs</span>
+      <span><a href="#">Modifier cette fiche sur GitHub</a></span>
+      <span><a href="#">Signaler une erreur</a></span>
+    </div>
+  </article>
+</main>
+
+<footer>CheatOps · contenu sous licence CC BY-SA 4.0 · site statique généré par GitHub Actions depuis le dépôt Git</footer>
+</body>
+</html>
