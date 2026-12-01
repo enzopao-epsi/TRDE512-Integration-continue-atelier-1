@@ -313,6 +313,36 @@ améliorent la qualité sur le long terme. Les options 1 à 4 sont déjà implé
   Pour les votes sans serveur, utiliser `giscus` (GitHub Discussions) avec les réactions comme votes,
   agrégées par un workflow planifié.
 
+## Skills pour assistants IA
+
+Le dossier [`skills/`](skills/) fournit des compétences prêtes à l'emploi pour déléguer à une IA les
+procédures décrites ci-dessus. Chaque dossier contient un `skill.md` et ses documents d'appui.
+
+| Skill | Procédure | Documents joints |
+|---|---|---|
+| [`contribuer-commande`](skills/contribuer-commande/skill.md) | Rédiger, valider et proposer une fiche (ou convertir une issue en PR) | modèle de fiche commenté, checklist |
+| [`moderer-contribution`](skills/moderer-contribution/skill.md) | Relire une PR, la noter, choisir la commande GitOps et la réponse | grille d'évaluation sur 20, réponses types |
+| [`traiter-signalement`](skills/traiter-signalement/skill.md) | Trier et corriger une fiche signalée après publication | réponses types |
+
+## Structure du dépôt
+
+```text
+commandes/<outil>/<id>.yaml   fiches (source de vérité du site)
+schema/                       schéma JSON d'une fiche
+scripts/valider.py            prétraitements : schéma, doublons, commandes dangereuses
+scripts/generer_site.py       génération des pages MkDocs depuis le YAML
+skills/                       skills IA de contribution et de modération
+docs/maquette/                maquette du site
+.github/                      workflows CI, commandes GitOps, modèles d'issues et de PR
+```
+
+Construire le site en local :
+
+```bash
+pip install -r requirements.txt
+python scripts/generer_site.py && mkdocs serve
+```
+
 ## Crédits
 Projet conçu et maintenu par :
 - Enzo PB.
