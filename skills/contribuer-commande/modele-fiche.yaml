@@ -1,0 +1,41 @@
+# Modèle de fiche CheatOps : copier vers commandes/<outil>/<id>.yaml
+# puis supprimer les commentaires.
+
+# <outil>-<nom-court>, identique au nom du fichier
+id: linux-exemple-de-fiche
+
+# linux | powershell | cisco-ios | docker | postgresql (= nom du dossier)
+outil: linux
+
+# Verbe à l'infinitif, 10 à 90 caractères
+titre: Décrire en une phrase ce que permet la commande
+
+# Une seule ligne, paramètres entre chevrons
+commande: commande --option <parametre>
+
+# Ce que fait la commande et le rôle de chaque option (30 à 800 caractères)
+explication: >
+  Explique ce que fait la commande. Détaille --option. Indique ce qu'elle
+  remplace si c'est le cas.
+
+# Exemple réel et anonymisé, avec invite et extrait de sortie
+exemple: |
+  $ commande --option valeur
+  sortie attendue
+
+# aucun | prudence | destructif
+risque: aucun
+
+# Obligatoire si risque vaut prudence ou destructif : quoi vérifier avant
+# avertissement: >
+#   Ce qui peut mal tourner et comment le vérifier avant d'exécuter.
+
+# 0 à 6 tags en kebab-case
+tags: [diagnostic]
+
+# Pseudo GitHub de la personne qui propose la commande, sans @
+auteur: pseudo-github
+
+# Facultatif : documentation officielle
+# sources:
+#   - https://man7.org/linux/man-pages/
