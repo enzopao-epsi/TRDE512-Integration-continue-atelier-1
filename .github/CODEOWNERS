@@ -1,6 +1,6 @@
 # Mainteneurs relecteurs : toute PR leur est assignée automatiquement.
-# Remplacer par les pseudos GitHub de l'équipe.
-*                 @enzopao-epsi
+# Ajouter ici les pseudos GitHub des autres membres de l'équipe.
+*                 @enzopao-epsi @Abanuls16
 /schema/          @enzopao-epsi
 /scripts/         @enzopao-epsi
 /.github/         @enzopao-epsi
