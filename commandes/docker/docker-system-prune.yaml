@@ -1,0 +1,17 @@
+id: docker-system-prune
+outil: docker
+titre: Libérer l'espace disque occupé par Docker
+commande: docker system prune -a --volumes
+explication: >
+  Supprime les conteneurs arrêtés, les réseaux inutilisés, toutes les images
+  non utilisées par un conteneur (-a) et les volumes orphelins (--volumes).
+exemple: |
+  $ docker system df          # mesurer avant
+  $ docker system prune -a --volumes
+  Total reclaimed space: 12.4GB
+risque: destructif
+avertissement: >
+  Les volumes orphelins peuvent contenir des données de bases de données.
+  Lancer d'abord docker volume ls et retirer --volumes en cas de doute.
+tags: [nettoyage, disque]
+auteur: equipe-cheatops

@@ -1,0 +1,21 @@
+name: Signaler une erreur dans une fiche
+description: Commande fausse, obsolète ou dangereuse
+labels: [erreur-fiche]
+body:
+  - type: input
+    id: fiche
+    attributes:
+      label: Identifiant de la fiche
+      placeholder: linux-ss-ports-ecoute
+    validations: { required: true }
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type de problème
+      options: [commande incorrecte, explication fausse, commande obsolète, danger non signalé, autre]
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: Détails et correction proposée
+    validations: { required: true }

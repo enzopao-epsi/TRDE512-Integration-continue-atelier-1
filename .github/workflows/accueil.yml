@@ -1,0 +1,29 @@
+# Accueil automatique : étiquette chaque nouvelle PR selon l'outil touché et
+# signale les premières contributions aux mainteneurs.
+# pull_request_target est sûr ici : le code de la PR n'est jamais exécuté.
+name: Accueil des PR
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  etiqueter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const fichiers = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number });
+            const outils = new Set(fichiers.map(f => f.filename.match(/^commandes\/([^/]+)\//)?.[1]).filter(Boolean));
+            const labels = [...outils].map(o => `outil:${o}`);
+            if (pr.author_association === 'FIRST_TIME_CONTRIBUTOR' || pr.author_association === 'FIRST_TIMER') {
+              labels.push('premiere-contribution');
+            }
+            if (labels.length) await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels });

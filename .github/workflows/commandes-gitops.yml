@@ -1,0 +1,114 @@
+# Commandes GitOps : les mainteneurs pilotent la modération en commentant la PR.
+#
+#   /welcome            message d'accueil pour un nouveau contributeur
+#   /approve            approuve la fiche et la fusionne si les contrôles sont verts
+#   /hold, /unhold      bloque / débloque la fusion (label en-attente)
+#   /risque <niveau>    étiquette la PR : aucun | prudence | destructif
+#   /label <nom>        ajoute un label libre (ex. doublon, a-completer)
+#   /reject <motif>     ferme la PR avec un message type (doublon, dangereux, hors-sujet, incomplet)
+#
+# Seuls les membres listés dans .github/CODEOWNERS (ou les collaborateurs du
+# dépôt) peuvent utiliser ces commandes. Les réponses types sont dans
+# skills/moderer-contribution/modeles-reponses.md.
+name: Commandes GitOps
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  commande:
+    # Uniquement les commentaires de PR qui commencent par "/"
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const numero = context.issue.number;
+            const auteur = context.payload.comment.user.login;
+            const [cmd, ...args] = context.payload.comment.body.trim().split(/\s+/);
+            const repondre = (body) => github.rest.issues.createComment({ owner, repo, issue_number: numero, body });
+            const reagir = (content) => github.rest.reactions.createForIssueComment({
+              owner, repo, comment_id: context.payload.comment.id, content });
+
+            // Contrôle d'accès : seuls les mainteneurs peuvent modérer.
+            const { data: droits } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: auteur });
+            if (!['admin', 'maintain', 'write'].includes(droits.permission)) {
+              await reagir('-1');
+              return repondre(`@${auteur} seuls les mainteneurs peuvent utiliser \`${cmd}\`.`);
+            }
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: numero });
+            const labels = (...l) => github.rest.issues.addLabels({ owner, repo, issue_number: numero, labels: l });
+
+            const REJETS = {
+              doublon: "Cette commande existe déjà dans le catalogue. N'hésitez pas à améliorer la fiche existante plutôt qu'à en créer une nouvelle.",
+              dangereux: "Cette commande est destructive et la fiche ne contient pas d'avertissement suffisant. Ajoutez `risque: destructif` et un `avertissement` explicite, puis rouvrez la PR.",
+              "hors-sujet": "CheatOps couvre Linux, PowerShell, Cisco IOS, Docker et PostgreSQL. Cette contribution sort de ce périmètre.",
+              incomplet: "La fiche est incomplète (explication ou exemple manquant). Complétez-la puis rouvrez la PR.",
+            };
+
+            switch (cmd) {
+              case '/welcome':
+                await repondre(`Bienvenue @${pr.user.login} et merci pour cette première contribution à CheatOps ! 🎉\n\n` +
+                  "Un mainteneur va relire votre fiche. Les contrôles automatiques (schéma, doublons, commandes dangereuses) " +
+                  "s'affichent en bas de la PR : corrigez les erreurs éventuelles en poussant de nouveaux commits sur la même branche.");
+                await labels('premiere-contribution');
+                break;
+
+              case '/approve': {
+                if (pr.labels.some(l => l.name === 'en-attente')) {
+                  return repondre('La PR est bloquée par `/hold`. Utilisez `/unhold` avant `/approve`.');
+                }
+                // Tous les contrôles CI doivent être terminés et verts.
+                const { data: checks } = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha });
+                const ko = checks.check_runs.filter(c => c.status !== 'completed' || !['success', 'skipped', 'neutral'].includes(c.conclusion));
+                if (ko.length) {
+                  await labels('approuve');
+                  return repondre(`Approuvé par @${auteur}, mais ${ko.length} contrôle(s) ne sont pas verts : ${ko.map(c => c.name).join(', ')}. Relancez \`/approve\` une fois corrigé.`);
+                }
+                await labels('approuve');
+                await github.rest.pulls.merge({ owner, repo, pull_number: numero, merge_method: 'squash',
+                  commit_title: `${pr.title} (#${numero})`, commit_message: `Approuvé par @${auteur} via /approve` });
+                await repondre(`Fusionné par @${auteur}. La fiche sera en ligne au prochain déploiement du site. Merci @${pr.user.login} !`);
+                break;
+              }
+
+              case '/hold':
+                await labels('en-attente');
+                break;
+
+              case '/unhold':
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: numero, name: 'en-attente' }).catch(() => {});
+                break;
+
+              case '/risque':
+                if (!['aucun', 'prudence', 'destructif'].includes(args[0])) return repondre('Usage : `/risque aucun|prudence|destructif`');
+                await labels(`risque:${args[0]}`);
+                break;
+
+              case '/label':
+                if (!args[0]) return repondre('Usage : `/label <nom>`');
+                await labels(args[0]);
+                break;
+
+              case '/reject': {
+                const motif = REJETS[args[0]];
+                if (!motif) return repondre(`Usage : \`/reject ${Object.keys(REJETS).join('|')}\``);
+                await labels(`rejete:${args[0]}`);
+                await repondre(`@${pr.user.login} ${motif}\n\nMerci pour votre contribution, elle reste la bienvenue sous une autre forme !`);
+                await github.rest.pulls.update({ owner, repo, pull_number: numero, state: 'closed' });
+                break;
+              }
+
+              default:
+                return repondre(`Commande inconnue \`${cmd}\`. Disponibles : /welcome, /approve, /hold, /unhold, /risque, /label, /reject.`);
+            }
+            await reagir('+1');
