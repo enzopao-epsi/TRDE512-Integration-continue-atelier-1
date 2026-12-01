@@ -1,0 +1,40 @@
+# Prétraitement automatique de chaque pull request.
+# Bloque la fusion si une fiche est invalide, en double ou dangereuse sans
+# avertissement, puis vérifie que le site se construit toujours.
+name: Valider les fiches
+
+on:
+  pull_request:
+    paths:
+      - "commandes/**"
+      - "schema/**"
+      - "scripts/**"
+      - "mkdocs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # nécessaire pour comparer avec la branche cible
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # Ne contrôle que les fiches ajoutées ou modifiées par la PR ;
+      # les doublons sont tout de même recherchés dans tout le catalogue.
+      - name: Valider les fiches modifiées
+        run: |
+          fichiers=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'commandes/*.yaml' 'commandes/**/*.yaml')
+          if [ -z "$fichiers" ]; then python scripts/valider.py; else python scripts/valider.py $fichiers; fi
+
+      - name: Construire le site
+        run: python scripts/generer_site.py && mkdocs build --strict
