@@ -1,0 +1,31 @@
+# Motifs de commandes dangereuses (expressions régulières Python, insensibles à la casse).
+# Une fiche dont la commande correspond à l'un de ces motifs DOIT avoir
+#   risque: destructif
+#   avertissement: <texte explicite>
+# sinon la CI refuse la contribution.
+# Pour ajouter un motif : PR avec un exemple de commande qui doit être détectée.
+motifs:
+  - nom: suppression récursive de la racine ou d'un dossier système
+    regex: '\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|--recursive|-r)\b.*\s(/|/\*|/(etc|usr|var|boot|home|bin|lib)\b|~)\s*$'
+  - nom: formatage de système de fichiers
+    regex: '\bmkfs(\.\w+)?\b'
+  - nom: écriture brute sur un disque
+    regex: '\bdd\b.*\bof=/dev/(sd|nvme|hd|vd|xvd|mmcblk)'
+  - nom: écrasement d'un disque par redirection
+    regex: '>\s*/dev/(sd|nvme|hd|vd)[a-z0-9]*'
+  - nom: fork bomb
+    regex: ':\(\)\s*\{\s*:\|:&\s*\};:'
+  - nom: permissions 777 récursives sur la racine
+    regex: '\bchmod\s+-R\s+0?777\s+/\s*$'
+  - nom: suppression de base ou de table SQL
+    regex: '\b(drop\s+(database|table|schema)|truncate\s+table)\b'
+  - nom: effacement PowerShell récursif forcé
+    regex: '\bRemove-Item\b.*-Recurse.*-Force|\bRemove-Item\b.*-Force.*-Recurse'
+  - nom: formatage de volume Windows
+    regex: '\b(Format-Volume|Clear-Disk|format\s+[a-z]:)'
+  - nom: effacement de configuration Cisco
+    regex: '\b(write\s+erase|erase\s+(startup-config|nvram:|flash:))'
+  - nom: rechargement d'équipement Cisco
+    regex: '^\s*reload\b'
+  - nom: nettoyage Docker incluant les volumes
+    regex: '\bdocker\s+(system|volume)\s+prune\b.*(--volumes|-a|--all)|\bdocker\s+volume\s+(rm|prune)\b'
