@@ -159,6 +159,160 @@ Le workflow [`commandes-gitops.yml`](.github/workflows/commandes-gitops.yml) ex�
 
 Un non-mainteneur qui tente une commande reçoit un 👎 et un message d'explication.
 
+## Modération des contributions
+
+En cas d'afflux de contributions, les relecteurs bénévoles deviennent le goulot d'étranglement.
+Les options ci-dessous sont classées **par priorité décroissante** : les premières protègent les
+utilisateurs du site (sécurité), les suivantes font gagner du temps aux relecteurs, les dernières
+améliorent la qualité sur le long terme. Les options 1 à 4 sont déjà implémentées dans ce dépôt.
+
+| # | Option | Valeur principale | Effort | État |
+|---|---|---|---|---|
+| 1 | Détection des commandes dangereuses | Sécurité des lecteurs | Faible | ✅ implémentée |
+| 2 | Validation par schéma | Zéro relecture de forme | Faible | ✅ implémentée |
+| 3 | Détection des doublons | Évite les fiches redondantes | Faible | ✅ exacte, ⏳ sémantique |
+| 4 | Commandes GitOps et réponses types | Relecture en un commentaire | Moyen | ✅ implémentée |
+| 5 | Détection de secrets et données sensibles | Sécurité et RGPD | Faible | ⏳ à faire |
+| 6 | Étiquetage et routage automatiques | Le bon relecteur, tout de suite | Faible | ✅ partiel |
+| 7 | Score de confiance du contributeur | Relecture allégée pour les habitués | Moyen | ⏳ à faire |
+| 8 | Score de qualité de la fiche | Tri de la file d'attente | Moyen | ⏳ à faire |
+| 9 | Exécution de la commande en bac à sable | Exemple vérifié | Élevé | ⏳ à faire |
+| 10 | Pré-relecture par un assistant IA | Premier avis en quelques secondes | Moyen | ⏳ skill fourni |
+| 11 | Limitation de débit et anti-spam | Protège contre les vagues de PR | Faible | ⏳ à faire |
+| 12 | Double relecture des fiches destructives | Moins d'erreurs graves | Faible | ⏳ à faire |
+| 13 | Signalement et vote communautaires après publication | Correction continue | Moyen | ✅ partiel |
+
+### 1. Détection des commandes dangereuses
+
+- **Description** : refuser toute fiche dont la commande correspond à un motif dangereux
+  (`rm -rf /`, `mkfs`, `dd of=/dev/sdX`, fork bomb, `DROP DATABASE`, `Remove-Item -Recurse -Force`,
+  `Format-Volume`, `write erase`, `reload`, `docker system prune --volumes`…) si elle n'est pas
+  marquée `risque: destructif` avec un `avertissement`.
+- **Valeur** : c'est le risque principal d'un aide-mémoire, car un lecteur pressé copie-colle. Une seule
+  commande destructive non signalée suffit à ruiner la confiance dans le site. Le contrôle est
+  instantané et ne demande aucune expertise au relecteur.
+- **Faisabilité** : ✅ facile, déjà en place. Les motifs sont des expressions régulières dans
+  [`scripts/commandes_dangereuses.yaml`](scripts/commandes_dangereuses.yaml), enrichies par PR.
+  Pistes : analyser la commande avec `bashlex` (Bash) ou l'AST PowerShell pour éviter les
+  contournements (`rm -r -f /`, variables), et réutiliser les règles de ShellCheck.
+
+### 2. Validation par schéma
+
+- **Description** : chaque fiche est validée par le [schéma JSON](schema/commande.schema.json) :
+  champs obligatoires, longueurs, valeurs autorisées, cohérence `id` / nom de fichier et `outil` / dossier.
+- **Valeur** : le relecteur ne regarde plus jamais la forme, seulement le fond. Le contributeur reçoit
+  l'erreur exacte dans sa PR (annotations GitHub) sans attendre un humain : c'est environ 80 %
+  des allers-retours évités.
+- **Faisabilité** : ✅ facile, déjà en place (`jsonschema` dans `scripts/valider.py`, workflow `valider-pr.yml`).
+  Piste : brancher le schéma dans VS Code (extension YAML) pour valider pendant la saisie.
+
+### 3. Détection des doublons
+
+- **Description** : refuser une fiche dont l'`id` existe déjà ou dont la commande normalisée
+  (casse, espaces, paramètres `<...>`) existe déjà pour le même outil.
+- **Valeur** : sur un aide-mémoire, les mêmes commandes populaires (`ss -tulpn`, `docker ps`) seront
+  proposées des dizaines de fois. Chaque doublon détecté automatiquement épargne une recherche
+  manuelle au relecteur.
+- **Faisabilité** : ✅ détection exacte en place. Pistes pour la détection approchée :
+  similarité de titres (`rapidfuzz`, seuil à 85 %), puis embeddings des explications pour retrouver
+  « la même commande dite autrement » ; en cas de doute, label `doublon-probable` plutôt que refus.
+
+### 4. Commandes GitOps et réponses types
+
+- **Description** : les mainteneurs modèrent en commentant la PR (`/approve`, `/hold`, `/reject doublon`…),
+  avec des réponses types bienveillantes et homogènes.
+- **Valeur** : une décision prend un commentaire au lieu de plusieurs clics, et fonctionne depuis
+  l'application mobile GitHub. Les réponses types évitent de réécrire le même message et gardent un ton
+  accueillant. `/approve` ne fusionne que si la CI est verte, ce qui supprime les fusions par erreur.
+- **Faisabilité** : ✅ en place avec `actions/github-script`
+  ([`commandes-gitops.yml`](.github/workflows/commandes-gitops.yml)). Alternatives : Prow, ou une
+  GitHub App dédiée si le volume devient important.
+
+### 5. Détection de secrets et données sensibles
+
+- **Description** : bloquer les exemples qui contiennent un mot de passe, un jeton, une clé privée,
+  une IP publique ou un nom de domaine client.
+- **Valeur** : les exemples sont copiés depuis de vrais terminaux, donc la fuite accidentelle est probable.
+  Elle est grave (RGPD, sécurité) et irréversible une fois l'historique Git public.
+- **Faisabilité** : facile. Ajouter `gitleaks` ou `trufflehog` dans `valider-pr.yml`, plus des motifs
+  maison dans `valider.py` (IP hors plages privées RFC 1918, `password=`). Activer aussi le
+  *secret scanning* et la *push protection* de GitHub.
+
+### 6. Étiquetage et routage automatiques
+
+- **Description** : étiqueter chaque PR par outil (`outil:cisco-ios`), par type (nouvelle fiche,
+  correction) et signaler les premières contributions, puis assigner le relecteur spécialiste.
+- **Valeur** : un expert réseau ne voit que les fiches Cisco. La file de relecture se filtre en un clic
+  et les nouveaux contributeurs reçoivent un accueil soigné.
+- **Faisabilité** : ✅ partielle ([`accueil.yml`](.github/workflows/accueil.yml)). Piste : un
+  CODEOWNERS par dossier (`/commandes/cisco-ios/ @expert-reseau`) pour l'assignation automatique.
+
+### 7. Score de confiance du contributeur
+
+- **Description** : calculer un score à partir de l'historique du contributeur (PR fusionnées, PR
+  rejetées, ancienneté du compte GitHub, signalements reçus).
+- **Valeur** : un contributeur avec dix fiches fusionnées sans incident n'a besoin que d'une relecture
+  rapide, ce qui concentre l'attention sur les inconnus. Le score sert aussi à proposer de nouveaux
+  mainteneurs.
+- **Faisabilité** : moyenne. Script dans un workflow qui interroge l'API GitHub
+  (`search/issues?q=author:X is:merged`) et pose un label `confiance:haute|moyenne|faible`.
+  Il faut prévoir une règle anti-abus : jamais de fusion automatique sur une fiche `destructif`.
+
+### 8. Score de qualité de la fiche
+
+- **Description** : noter chaque fiche de 0 à 100 : longueur et clarté de l'explication, chaque option
+  expliquée, exemple avec sortie, tags, sources officielles.
+- **Valeur** : trier la file de relecture par score et renvoyer automatiquement les fiches sous un
+  seuil avec une liste de points à améliorer, avant toute relecture humaine.
+- **Faisabilité** : moyenne. Heuristiques simples dans `valider.py` (chaque `-x` de la commande
+  apparaît-il dans l'explication ?), avec le résultat publié en commentaire de PR.
+
+### 9. Exécution de la commande en bac à sable
+
+- **Description** : exécuter les commandes non destructives dans un conteneur jetable pour vérifier
+  qu'elles existent et que la syntaxe est acceptée.
+- **Valeur** : garantit qu'une commande « fonctionne vraiment » et détecte les options inventées ou
+  obsolètes, ce qui est le contrôle de fond le plus coûteux pour un humain.
+- **Faisabilité** : élevée. Possible pour Linux, Docker (service `docker:dind`) et PostgreSQL
+  (service `postgres` dans GitHub Actions, avec `--help` ou `EXPLAIN` pour la syntaxe). Difficile pour
+  Cisco IOS (émulateur sous licence) et partiellement possible pour PowerShell (`pwsh` sur Linux).
+
+### 10. Pré-relecture par un assistant IA
+
+- **Description** : un assistant IA relit la PR avec le skill
+  [`moderer-contribution`](skills/moderer-contribution/) : exactitude technique, clarté, risque
+  sous-estimé. Il propose une décision et une réponse type, mais ne fusionne jamais seul.
+- **Valeur** : un premier avis argumenté en quelques secondes, utile surtout la nuit et le week-end.
+  Le relecteur humain valide ou corrige au lieu de partir de zéro.
+- **Faisabilité** : moyenne. Une action GitHub déclenchée sur `pull_request` appelle un modèle de
+  langage avec le skill et le diff, puis commente la PR. Les limites sont le coût par PR et les
+  hallucinations possibles : l'avis IA reste consultatif.
+
+### 11. Limitation de débit et anti-spam
+
+- **Description** : limiter le nombre de PR ouvertes par contributeur (par exemple 5) et par compte de
+  moins de 30 jours, et fermer les PR sans fiche valide après 14 jours.
+- **Valeur** : protège la file de relecture contre les vagues de PR (Hacktoberfest, bots, spam SEO).
+- **Faisabilité** : facile. Workflow qui compte les PR ouvertes de l'auteur, plus `actions/stale`
+  pour les PR abandonnées. Les *interaction limits* de GitHub sont disponibles en cas d'attaque.
+
+### 12. Double relecture des fiches destructives
+
+- **Description** : une fiche `risque: destructif` exige deux approbations de mainteneurs différents.
+- **Valeur** : ce sont les fiches où une erreur coûte le plus cher, et un deuxième regard y est rentable.
+- **Faisabilité** : facile. `/approve` compte les labels `approuve-par:<pseudo>` distincts avant de
+  fusionner si la PR porte `risque:destructif`. Alternative : règle de protection de branche à deux revues.
+
+### 13. Signalement et vote communautaires après publication
+
+- **Description** : chaque fiche publiée a un lien **Signaler une erreur** (issue pré-remplie) et
+  pourrait recevoir des votes « utile / obsolète ».
+- **Valeur** : la modération continue après la fusion. Les commandes obsolètes (`ifconfig`, `netstat`)
+  remontent d'elles-mêmes et les fiches les plus utiles peuvent être mises en avant.
+- **Faisabilité** : ✅ signalement en place via le [formulaire d'issue](.github/ISSUE_TEMPLATE/signaler-erreur.yml).
+  Pour les votes sans serveur, utiliser `giscus` (GitHub Discussions) avec les réactions comme votes,
+  agrégées par un workflow planifié.
+
 ## Crédits
 Projet conçu et maintenu par :
 - Enzo PB.
