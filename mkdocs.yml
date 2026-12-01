@@ -1,0 +1,31 @@
+# Configuration du site statique CheatOps.
+# Les pages sont produites par scripts/generer_site.py dans build/docs/.
+site_name: CheatOps
+site_description: Aide-mémoires de commandes pour admins système et réseau
+repo_url: https://github.com/enzopao-epsi/TRDE512-Integration-continue-atelier-1
+edit_uri: ""
+docs_dir: build/docs
+site_dir: build/site
+theme:
+  name: material
+  language: fr
+  palette:
+    scheme: slate
+    primary: teal
+    accent: green
+  features:
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+nav:
+  - Accueil: index.md
+  - Linux: linux.md
+  - PowerShell: powershell.md
+  - Cisco IOS: cisco-ios.md
+  - Docker: docker.md
+  - PostgreSQL: postgresql.md
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.highlight
+  - pymdownx.superfences
