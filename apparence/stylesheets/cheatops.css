@@ -106,3 +106,14 @@
 .md-typeset .example > .admonition-title::before, .md-typeset .example > summary::before { background-color: var(--md-accent-fg-color); }
 .md-typeset .example > summary::after { color: var(--md-accent-fg-color); }
 .md-typeset details .highlight code { font-size: .78rem; }
+
+/* Boutons secondaires lisibles en mode sombre (Material les dessine avec la couleur primaire, ici l'encre) */
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-default-fg-color);
+  border-color: var(--md-default-fg-color--light);
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover {
+  color: var(--cheatops-encre);
+  background-color: var(--cheatops-ambre);
+  border-color: var(--cheatops-ambre);
+}
