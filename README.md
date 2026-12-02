@@ -92,7 +92,7 @@ qui passe par les mêmes contrôles automatiques et la même relecture.
 
 ```bash
 # 1. Forker le dépôt sur GitHub, puis cloner son fork
-git clone https://github.com/<pseudo>/TRDE512-Integration-continue-atelier-1.git cheatops
+git clone [https://github.com/](https://github.com/)<pseudo>/TRDE512-Integration-continue-atelier-1.git cheatops
 cd cheatops
 
 # 2. Créer une branche nommée d'après la fiche
@@ -151,7 +151,7 @@ Le formulaire [Signaler une erreur](.github/ISSUE_TEMPLATE/signaler-erreur.yml) 
 ```mermaid
 flowchart LR
   A[PR ouverte] --> B[accueil.yml<br/>labels outil:* et premiere-contribution]
-  B --> C[valider-pr.yml<br/>schéma · doublons · dangers · build]
+  B --> C[valider-pr.yml<br/>schéma · doublons · dangers · secrets · build]
   C -- rouge --> D[Contributeur corrige<br/>nouveaux commits]
   D --> C
   C -- vert --> E[Relecture mainteneur<br/>commandes GitOps]
@@ -168,6 +168,7 @@ flowchart LR
 | `id` = nom du fichier, `outil` = dossier | `scripts/valider.py` | oui |
 | Doublon (même `id`, ou même commande normalisée pour le même outil) | `scripts/valider.py` | oui |
 | Commande dangereuse (`rm -rf /`, `mkfs`, `dd of=/dev/sdX`, `DROP DATABASE`, `write erase`…) sans `risque: destructif` ni `avertissement` | [`scripts/commandes_dangereuses.yaml`](scripts/commandes_dangereuses.yaml) | oui |
+| Absence de secrets (`password=`, clés privées, jetons API) et d'IPv4 publiques dans la commande et l'exemple | `scripts/valider.py` (`re` + `ipaddress`) | oui |
 | Le site se construit sans avertissement | `mkdocs build --strict` | oui |
 
 ### Commandes GitOps
@@ -191,7 +192,7 @@ Un non-mainteneur qui tente une commande reçoit un 👎 et un message d'explica
 En cas d'afflux de contributions, les relecteurs bénévoles deviennent le goulot d'étranglement.
 Les options ci-dessous sont classées **par priorité décroissante** : les premières protègent les
 utilisateurs du site (sécurité), les suivantes font gagner du temps aux relecteurs, les dernières
-améliorent la qualité sur le long terme. Les options 1 à 4 sont déjà implémentées dans ce dépôt.
+améliorent la qualité sur le long terme. Les options 1 à 5 sont déjà implémentées dans ce dépôt.
 
 | # | Option | Valeur principale | Effort | État |
 |---|---|---|---|---|
@@ -199,7 +200,7 @@ améliorent la qualité sur le long terme. Les options 1 à 4 sont déjà implé
 | 2 | Validation par schéma | Zéro relecture de forme | Faible | ✅ implémentée |
 | 3 | Détection des doublons | Évite les fiches redondantes | Faible | ✅ exacte, ⏳ sémantique |
 | 4 | Commandes GitOps et réponses types | Relecture en un commentaire | Moyen | ✅ implémentée |
-| 5 | Détection de secrets et données sensibles | Sécurité et RGPD | Faible | ⏳ à faire |
+| 5 | Détection de secrets et données sensibles | Sécurité et RGPD | Faible | ✅ implémentée |
 | 6 | Étiquetage et routage automatiques | Le bon relecteur, tout de suite | Faible | ✅ partiel |
 | 7 | Score de confiance du contributeur | Relecture allégée pour les habitués | Moyen | ⏳ à faire |
 | 8 | Score de qualité de la fiche | Tri de la file d'attente | Moyen | ⏳ à faire |
@@ -261,9 +262,10 @@ améliorent la qualité sur le long terme. Les options 1 à 4 sont déjà implé
   une IP publique ou un nom de domaine client.
 - **Valeur** : les exemples sont copiés depuis de vrais terminaux, donc la fuite accidentelle est probable.
   Elle est grave (RGPD, sécurité) et irréversible une fois l'historique Git public.
-- **Faisabilité** : facile. Ajouter `gitleaks` ou `trufflehog` dans `valider-pr.yml`, plus des motifs
-  maison dans `valider.py` (IP hors plages privées RFC 1918, `password=`). Activer aussi le
-  *secret scanning* et la *push protection* de GitHub.
+- **Faisabilité** : ✅ en place dans `scripts/valider.py` via des expressions régulières
+  (clés privées PEM, jetons API, `password=`, identifiants dans les URL) et le module standard
+  Python `ipaddress` (blocage des IPv4 publiques routables). Complémentaire du *secret scanning*
+  et de la *push protection* de GitHub.
 
 ### 6. Étiquetage et routage automatiques
 
@@ -352,7 +354,7 @@ ci-dessus, tant que leur coût restait raisonnable pour un projet de cette taill
 | 3 | Doublons | ✅ exact / ⏳ sémantique | La détection exacte est fiable ; la détection « même sens, autre écriture » demande un seuil de similarité qui produirait des faux positifs et découragerait les contributeurs : laissée à la relecture humaine |
 | 4 | Commandes GitOps et réponses types | ✅ intégré | Workflow `commandes-gitops.yml`, sans outil externe |
 | — | Construction du site en mode strict | ✅ intégré | `mkdocs build --strict` dans chaque PR : une fiche ne peut pas casser la publication |
-| 5 | Secrets et données sensibles | ⏳ prévu | Facile (motifs + module Python `ipaddress`), priorité suivante ; pas encore implémenté faute de temps |
+| 5 | Secrets et données sensibles | ✅ intégré | Détection par expressions régulières (clés privées PEM, jetons API, `password=`, identifiants dans les URL) et module standard Python `ipaddress` (blocage des IPv4 publiques routables) dans `scripts/valider.py` |
 | 6 | Étiquetage et routage | ✅ partiel | Labels par outil et première contribution (`accueil.yml`) + CODEOWNERS ; le routage vers un expert par outil n'a d'intérêt qu'avec plusieurs relecteurs par domaine |
 | 7 | Score de confiance du contributeur | ❌ non intégré | Un site neuf n'a pas encore d'historique de contributions sur lequel calculer un score |
 | 8 | Score de qualité de la fiche | ❌ non intégré | Utile pour trier une longue file de PR ; le volume actuel ne le justifie pas |
@@ -422,7 +424,7 @@ Dans **Settings → Pages**, la source est **GitHub Actions** : `publier-site.ym
 ```text
 commandes/<outil>/<id>.yaml   fiches (source de vérité du site)
 schema/                       schéma JSON d'une fiche
-scripts/valider.py            prétraitements : schéma, doublons, commandes dangereuses
+scripts/valider.py            prétraitements : schéma, doublons, commandes dangereuses, secrets
 scripts/generer_site.py       génération des pages MkDocs depuis le YAML
 skills/                       skills IA de contribution et de modération
 docs/maquette/                maquette initiale (atelier 1)
@@ -439,7 +441,7 @@ Prérequis : Python 3.10 ou plus récent.
 python -m pip install -r requirements.txt   # une seule fois
 python scripts/valider.py                   # mêmes contrôles que la CI
 python scripts/generer_site.py              # YAML → build/docs
-python -m mkdocs serve                      # site sur http://127.0.0.1:8000
+python -m mkdocs serve                      # site sur [http://127.0.0.1:8000](http://127.0.0.1:8000)
 ```
 
 Sous Windows, si `python` n'est pas reconnu, remplacer `python` par `py`.
