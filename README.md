@@ -2,6 +2,13 @@
 
 > Les aide-mémoires de commandes des admins système et réseau, écrits par la communauté, relus par la communauté.
 
+**Site en ligne :** https://enzopao-epsi.github.io/TRDE512-Integration-continue-atelier-1/
+
+**Sommaire :** [Concept](#concept) · [Maquette](#maquette) · [Contribuer](#contribuer) ·
+[Modération](#modération-des-contributions) · [Prétraitements intégrés ou non](#prétraitements-intégrés-ou-non-et-pourquoi) ·
+[Skills IA](#skills-pour-assistants-ia) · [Pipeline CI/CD](#pipelinecicd-et-publication) ·
+[Structure](#structure-du-dépôt) · [Lancer en local](#lancer-le-site-en-local) · [Crédits](#crédits)
+
 CheatOps est un site communautaire francophone destiné aux professionnels de l'infrastructure
 (administrateurs système, administrateurs réseau, DevOps, DBA, techniciens support N2/N3).
 Il rassemble des **fiches de commandes** courtes et vérifiées pour les outils qu'ils utilisent
@@ -327,6 +334,28 @@ améliorent la qualité sur le long terme. Les options 1 à 4 sont déjà implé
   Pour les votes sans serveur, utiliser `giscus` (GitHub Discussions) avec les réactions comme votes,
   agrégées par un workflow planifié.
 
+### Prétraitements intégrés ou non, et pourquoi
+
+Bilan de l'étape 4 de l'atelier 2 : les prétraitements ont été intégrés dans l'ordre de priorité
+ci-dessus, tant que leur coût restait raisonnable pour un projet de cette taille.
+
+| # | Prétraitement | État | Justification |
+|---|---|---|---|
+| 1 | Commandes dangereuses | ✅ intégré | Risque n°1 pour les lecteurs, simple à détecter par motifs (`scripts/commandes_dangereuses.yaml`) |
+| 2 | Validation par schéma | ✅ intégré | Indispensable et quasi gratuit (`jsonschema`) ; contrôle aussi `id` = fichier et `outil` = dossier |
+| 3 | Doublons | ✅ exact / ⏳ sémantique | La détection exacte est fiable ; la détection « même sens, autre écriture » demande un seuil de similarité qui produirait des faux positifs et découragerait les contributeurs : laissée à la relecture humaine |
+| 4 | Commandes GitOps et réponses types | ✅ intégré | Workflow `commandes-gitops.yml`, sans outil externe |
+| — | Construction du site en mode strict | ✅ intégré | `mkdocs build --strict` dans chaque PR : une fiche ne peut pas casser la publication |
+| 5 | Secrets et données sensibles | ⏳ prévu | Facile (motifs + module Python `ipaddress`), priorité suivante ; pas encore implémenté faute de temps |
+| 6 | Étiquetage et routage | ✅ partiel | Labels par outil et première contribution (`accueil.yml`) + CODEOWNERS ; le routage vers un expert par outil n'a d'intérêt qu'avec plusieurs relecteurs par domaine |
+| 7 | Score de confiance du contributeur | ❌ non intégré | Un site neuf n'a pas encore d'historique de contributions sur lequel calculer un score |
+| 8 | Score de qualité de la fiche | ❌ non intégré | Utile pour trier une longue file de PR ; le volume actuel ne le justifie pas |
+| 9 | Exécution en bac à sable | ❌ non intégré | Impossible pour Cisco IOS (émulateur sous licence), partiel pour PowerShell, coûteux en minutes de CI, et exécuter du code proposé par un inconnu est un risque en soi |
+| 10 | Pré-relecture par une IA | ❌ non intégré | Coût par appel et clé d'API à protéger, qui ne peut pas être exposée aux PR venant de forks ; le skill `moderer-contribution` permet un usage manuel |
+| 11 | Anti-spam | ❌ non intégré | Inutile au volume actuel ; activable rapidement (`actions/stale`, limites d'interaction GitHub) |
+| 12 | Double relecture des fiches destructives | ❌ non intégré | Demande au moins deux mainteneurs disponibles par PR ; à activer quand l'équipe grandit |
+| 13 | Signalement et votes | ✅ partiel | Le lien « Signaler une erreur » existe sur chaque fiche ; les votes demanderaient une base de données, absente d'un site statique |
+
 ## Skills pour assistants IA
 
 Le dossier [`skills/`](skills/) fournit des compétences prêtes à l'emploi pour déléguer à une IA les
@@ -337,6 +366,50 @@ procédures décrites ci-dessus. Chaque dossier contient un `skill.md` et ses do
 | [`contribuer-commande`](skills/contribuer-commande/skill.md) | Rédiger, valider et proposer une fiche (ou convertir une issue en PR) | modèle de fiche commenté, checklist |
 | [`moderer-contribution`](skills/moderer-contribution/skill.md) | Relire une PR, la noter, choisir la commande GitOps et la réponse | grille d'évaluation sur 20, réponses types |
 | [`traiter-signalement`](skills/traiter-signalement/skill.md) | Trier et corriger une fiche signalée après publication | réponses types |
+
+## Pipeline CI/CD et publication
+
+Le site est **régénéré et publié automatiquement** à chaque modification de `main` (atelier 2).
+
+```mermaid
+flowchart LR
+  A["Fiches YAML<br/>commandes/"] --> B["generer_site.py<br/>YAML → Markdown"]
+  C["apparence/<br/>logo, CSS, JS"] --> B
+  B --> D["build/docs"]
+  D --> E["mkdocs build --strict"]
+  E --> F["build/site<br/>(HTML)"]
+  F --> G["GitHub Pages"]
+```
+
+### Étape 1 : génération du site
+
+`scripts/generer_site.py` lit toutes les fiches YAML et écrit une page Markdown par outil, la page
+d'accueil (chiffres clés et cartes calculés à partir des fiches) et la page « Proposer une commande »
+dans `build/docs/`. MkDocs Material transforme ensuite ce Markdown en site HTML dans `build/site/`.
+Le dossier `build/` n'est jamais commité : le site est toujours reconstruit à partir des fiches.
+
+### Étape 2 : workflows GitHub Actions
+
+| Workflow | Déclencheur | Ce qu'il fait |
+|---|---|---|
+| [`valider-pr.yml`](.github/workflows/valider-pr.yml) | Pull request | Installe Python, lance `valider.py` sur les fiches modifiées, construit le site en mode strict |
+| [`publier-site.yml`](.github/workflows/publier-site.yml) | Push sur `main` | Revalide toutes les fiches, génère le site dans `build/site` et le publie sur GitHub Pages |
+| [`accueil.yml`](.github/workflows/accueil.yml) | Ouverture de PR | Labels `outil:*`, accueil des nouveaux contributeurs |
+| [`commandes-gitops.yml`](.github/workflows/commandes-gitops.yml) | Commentaire de PR | Commandes de modération `/approve`, `/reject`… |
+
+### Étape 3 : GitHub Pages
+
+Dans **Settings → Pages**, la source est **GitHub Actions** : `publier-site.yml` envoie le contenu de
+`build/site` avec `actions/upload-pages-artifact`, puis `actions/deploy-pages` le met en ligne.
+
+### Difficultés rencontrées et solutions
+
+| Difficulté | Solution |
+|---|---|
+| Le dépôt utilise des empreintes **SHA-256** : l'action officielle `actions/checkout` échoue | Clonage manuel avec `git clone`, puis `git checkout` du commit à tester |
+| Un site statique ne peut pas enregistrer une proposition envoyée depuis le site | Le formulaire fabrique la fiche YAML dans le navigateur et ouvre GitHub avec le fichier prêt : fork et pull request automatiques, puis CI et relecture comme les autres contributions |
+| Les fichiers de style ne peuvent pas être rangés dans `build/docs` (dossier généré, ignoré par Git) | Dossier `apparence/` versionné, copié par `generer_site.py` à chaque génération |
+| Couleurs du site ignorées en mode sombre | Palette déclarée `custom` dans `mkdocs.yml` |
 
 ## Structure du dépôt
 
@@ -351,15 +424,25 @@ apparence/                    logo, couleurs (CSS) et formulaire « Proposer une
 .github/                      workflows CI, commandes GitOps, modèles d'issues et de PR
 ```
 
-Construire le site en local :
+## Lancer le site en local
+
+Prérequis : Python 3.10 ou plus récent.
 
 ```bash
-pip install -r requirements.txt
-python scripts/generer_site.py && mkdocs serve
+python -m pip install -r requirements.txt   # une seule fois
+python scripts/valider.py                   # mêmes contrôles que la CI
+python scripts/generer_site.py              # YAML → build/docs
+python -m mkdocs serve                      # site sur http://127.0.0.1:8000
 ```
 
+Sous Windows, si `python` n'est pas reconnu, remplacer `python` par `py`.
+
 ## Crédits
-Projet conçu et maintenu par :
-- Enzo PB.
-- Alexandre B.
-- Fazuldine M.
+
+Projet conçu et maintenu dans le cadre du module TRDE512 – Intégration continue (EPSI Bordeaux) par :
+
+| Membre | Rôle principal |
+|---|---|
+| Enzo PB. | Création et administration du dépôt, configuration MkDocs, publication |
+| Alexandre B. | Concept, format des fiches, contrôles automatiques, workflows CI/CD et GitOps, skills |
+| Fazuldine M. | Apparence du site, formulaire « Proposer une commande », documentation |
