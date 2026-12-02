@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Génère les pages Markdown du site MkDocs à partir des fiches YAML.
 
     python scripts/generer_site.py && mkdocs build
