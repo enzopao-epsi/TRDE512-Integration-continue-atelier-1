@@ -1,22 +1,55 @@
 # Configuration du site statique CheatOps.
-# Les pages sont produites par scripts/generer_site.py dans build/docs/.
+# Les pages sont produites par scripts/generer_site.py dans build/docs/,
+# l'apparence (logo, CSS, JS) vient du dossier apparence/.
 site_name: CheatOps
 site_description: Aide-mémoires de commandes pour admins système et réseau
 repo_url: https://github.com/enzopao-epsi/TRDE512-Integration-continue-atelier-1
+repo_name: CheatOps sur GitHub
 edit_uri: ""
 docs_dir: build/docs
 site_dir: build/site
+copyright: Projet EPSI TRDE512 · Contenu relu par la communauté
+
 theme:
   name: material
   language: fr
+  logo: assets/images/logo.svg
+  favicon: assets/images/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
-    scheme: slate
-    primary: teal
-    accent: green
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Passer en mode clair
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Passer en mode sombre
   features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - toc.follow
     - search.suggest
     - search.highlight
     - content.code.copy
+
+extra_css:
+  - assets/stylesheets/cheatops.css
+extra_javascript:
+  - assets/javascripts/proposer.js
+
 nav:
   - Accueil: index.md
   - Linux: linux.md
@@ -24,8 +57,16 @@ nav:
   - Cisco IOS: cisco-ios.md
   - Docker: docker.md
   - PostgreSQL: postgresql.md
+  - Proposer une commande: proposer.md
+
 markdown_extensions:
   - admonition
   - attr_list
-  - pymdownx.highlight
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
   - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
