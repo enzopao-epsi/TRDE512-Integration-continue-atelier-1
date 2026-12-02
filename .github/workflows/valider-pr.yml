@@ -1,4 +1,3 @@
-# Prétraitement automatique de chaque pull request.
 # Bloque la fusion si une fiche est invalide, en double ou dangereuse sans
 # avertissement, puis vérifie que le site se construit toujours.
 name: Valider les fiches
