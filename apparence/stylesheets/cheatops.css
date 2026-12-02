@@ -1,0 +1,108 @@
+/* CheatOps : surcouche visuelle de Material for MkDocs (clair et sombre). */
+:root {
+  --cheatops-encre: #16181d;
+  --cheatops-ambre: #f5a524;
+  --cheatops-ambre-fonce: #b86e00;
+  --cheatops-vert: #2f9e44;
+  --cheatops-orange: #e8890c;
+  --cheatops-rouge: #e03131;
+  --md-text-font: "Inter";
+  --md-code-font: "JetBrains Mono";
+}
+
+/* Palette claire */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--cheatops-encre);
+  --md-primary-fg-color--light: #2a2d35;
+  --md-primary-fg-color--dark: #0d0e11;
+  --md-accent-fg-color: var(--cheatops-ambre-fonce);
+  --md-typeset-a-color: var(--cheatops-ambre-fonce);
+  --md-default-bg-color: #faf9f6;
+  --cheatops-carte: #ffffff;
+  --cheatops-trait: #e6e3da;
+}
+/* Palette sombre */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--cheatops-encre);
+  --md-primary-fg-color--light: #2a2d35;
+  --md-primary-fg-color--dark: #0d0e11;
+  --md-accent-fg-color: var(--cheatops-ambre);
+  --md-typeset-a-color: var(--cheatops-ambre);
+  --md-hue: 225;
+  --md-default-bg-color: #101115;
+  --cheatops-carte: #181a20;
+  --cheatops-trait: #2a2d35;
+}
+
+.md-header, .md-tabs { background-color: var(--cheatops-encre); }
+.md-header__title { font-weight: 700; }
+.md-tabs__link--active, .md-tabs__link:hover { color: var(--cheatops-ambre); }
+.md-typeset h1 { font-weight: 800; letter-spacing: -0.02em; color: var(--md-default-fg-color); }
+.md-typeset h2 { font-weight: 700; }
+
+/* ---------- Page d'accueil ---------- */
+.cheatops-hero { padding: 2.5rem 0 1rem; max-width: 46rem; }
+.md-typeset .cheatops-hero h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 1rem; }
+.cheatops-hero h1 strong { color: var(--md-accent-fg-color); }
+.cheatops-hero p { font-size: 1.05rem; opacity: .85; }
+.md-typeset .cheatops-hero .md-button { margin: .3rem .5rem .3rem 0; }
+.md-typeset .md-button--primary { background: var(--cheatops-ambre); border-color: var(--cheatops-ambre); color: var(--cheatops-encre); }
+.md-typeset .md-button--primary:hover { background: var(--cheatops-ambre-fonce); border-color: var(--cheatops-ambre-fonce); color: #fff; }
+
+.cheatops-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .8rem; margin: 1.5rem 0 2rem; }
+.cheatops-chiffres div { background: var(--cheatops-carte); border: 1px solid var(--cheatops-trait); border-radius: .6rem; padding: .8rem 1rem; }
+.cheatops-chiffres strong { display: block; font-size: 1.8rem; line-height: 1.2; color: var(--md-accent-fg-color); }
+.cheatops-chiffres span { font-size: .75rem; opacity: .75; }
+
+.md-typeset .grid.cards > ul > li, .md-typeset .grid.cards > ol > li {
+  background: var(--cheatops-carte); border: 1px solid var(--cheatops-trait); border-radius: .6rem;
+  transition: border-color .15s, transform .15s;
+}
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-accent-fg-color); transform: translateY(-2px); }
+
+.cheatops-etapes { counter-reset: etape; list-style: none; padding: 0 !important; margin-left: 0 !important; }
+.md-typeset .cheatops-etapes li { counter-increment: etape; position: relative; padding-left: 2.6rem; margin-left: 0; }
+.md-typeset .cheatops-etapes li::before {
+  content: counter(etape); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+  background: var(--cheatops-ambre); color: var(--cheatops-encre); font-weight: 700; display: grid; place-items: center;
+}
+
+/* ---------- Fiches ---------- */
+.md-typeset h2[id] { margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid var(--cheatops-trait); }
+.md-typeset h1 + h2[id] { border-top: 0; padding-top: 0; }
+.cheatops-badges { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: -.4rem 0 .8rem; }
+.cheatops-risque, .cheatops-tag { font-size: .68rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; }
+.cheatops-risque--aucun { background: rgba(47, 158, 68, .15); color: var(--cheatops-vert); }
+.cheatops-risque--prudence { background: rgba(232, 137, 12, .15); color: var(--cheatops-orange); }
+.cheatops-risque--destructif { background: rgba(224, 49, 49, .15); color: var(--cheatops-rouge); }
+.cheatops-tag { font-family: var(--md-code-font-family); font-weight: 400; border: 1px solid var(--cheatops-trait); }
+.cheatops-meta { font-size: .72rem; opacity: .8; margin-top: .6rem; }
+.md-typeset .highlight .filename { font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ---------- Formulaire « Proposer une commande » ---------- */
+.cheatops-form { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.cheatops-form .ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.cheatops-form label { display: grid; gap: .3rem; font-weight: 600; font-size: .8rem; }
+.cheatops-form label small { font-weight: 400; opacity: .7; }
+.cheatops-form input, .cheatops-form select, .cheatops-form textarea {
+  font-weight: 400;
+  font: inherit; font-size: .8rem; padding: .55rem .7rem; border-radius: .4rem; color: var(--md-default-fg-color);
+  background: var(--cheatops-carte); border: 1px solid var(--cheatops-trait);
+}
+.cheatops-form textarea { min-height: 5rem; resize: vertical; }
+.cheatops-form input.code, .cheatops-form textarea.code { font-family: var(--md-code-font-family); }
+.cheatops-form :is(input, select, textarea):focus { outline: 2px solid var(--md-accent-fg-color); border-color: transparent; }
+.cheatops-form [aria-invalid="true"] { border-color: var(--cheatops-rouge); }
+.cheatops-erreurs { color: var(--cheatops-rouge); font-size: .78rem; }
+.cheatops-erreurs:empty { display: none; }
+.cheatops-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cheatops-actions button { cursor: pointer; }
+.cheatops-actions button[disabled] { opacity: .45; cursor: not-allowed; }
+#cheatops-apercu { margin: 0; }
+
+/* Cadre « Exemple » aux couleurs CheatOps */
+.md-typeset .admonition.example, .md-typeset details.example { border-color: var(--cheatops-trait); }
+.md-typeset .example > .admonition-title, .md-typeset .example > summary { background-color: rgba(245, 165, 36, .1); }
+.md-typeset .example > .admonition-title::before, .md-typeset .example > summary::before { background-color: var(--md-accent-fg-color); }
+.md-typeset .example > summary::after { color: var(--md-accent-fg-color); }
+.md-typeset details .highlight code { font-size: .78rem; }
