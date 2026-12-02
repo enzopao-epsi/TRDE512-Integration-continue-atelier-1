@@ -20,16 +20,18 @@ DEPOT = "https://github.com/enzopao-epsi/TRDE512-Integration-continue-atelier-1"
 BRANCHE = "main"
 
 NOMS_OUTILS = {
-    "linux": "Linux", "powershell": "PowerShell", "cisco-ios": "Cisco IOS",
+    "linux": "Linux", "powershell": "PowerShell",
     "docker": "Docker", "postgresql": "PostgreSQL",
 }
+# Seuls les outils ci-dessus ont un onglet, une carte sur l'accueil et une entrée dans le formulaire.
+# Les fiches d'un outil absent de cette liste (ex. cisco-ios) restent dans le dépôt mais ne sont pas publiées.
 ICONES = {
-    "linux": ":simple-linux:", "powershell": ":material-powershell:", "cisco-ios": ":simple-cisco:",
+    "linux": ":simple-linux:", "powershell": ":material-powershell:",
     "docker": ":simple-docker:", "postgresql": ":simple-postgresql:",
 }
 RISQUES = {"aucun": "sans risque", "prudence": "prudence", "destructif": "destructif"}
 ADMONITIONS = {"prudence": "warning", "destructif": "danger"}
-LANGAGES = {"linux": "bash", "powershell": "powershell", "cisco-ios": "text",
+LANGAGES = {"linux": "bash", "powershell": "powershell",
             "docker": "bash", "postgresql": "bash"}
 
 
@@ -207,6 +209,8 @@ def main() -> None:
     par_outil: dict[str, list[tuple[Path, dict]]] = {}
     for fichier in sorted((RACINE / "commandes").glob("*/*.yaml")):
         fiche = yaml.safe_load(fichier.read_text(encoding="utf-8"))
+        if fiche["outil"] not in NOMS_OUTILS:
+            continue  # outil non publié sur le site
         par_outil.setdefault(fiche["outil"], []).append((fichier, fiche))
 
     for outil, nom in NOMS_OUTILS.items():

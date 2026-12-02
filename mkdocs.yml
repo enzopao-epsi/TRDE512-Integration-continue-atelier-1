@@ -58,7 +58,6 @@ nav:
   - Accueil: index.md
   - Linux: linux.md
   - PowerShell: powershell.md
-  - Cisco IOS: cisco-ios.md
   - Docker: docker.md
   - PostgreSQL: postgresql.md
   - Proposer une commande: proposer.md
