@@ -71,10 +71,16 @@ auteur: equipe-cheatops
 
 ## Maquette
 
-Une maquette de la page d'accueil et d'une fiche est disponible dans [`docs/maquette/`](docs/maquette/) :
-ouvrir [`maquette.html`](docs/maquette/maquette.html) dans un navigateur, ou voir la capture ci-dessous.
+Captures du site actuel (dossier [`docs/captures/`](docs/captures/)) :
 
-![Maquette de CheatOps](docs/maquette/maquette.png)
+| Page d'accueil | Fiche destructive (mode sombre) |
+|---|---|
+| ![Page d'accueil de CheatOps](docs/captures/accueil.png) | ![Fiche destructive en mode sombre](docs/captures/fiche-destructive-sombre.png) |
+
+![Formulaire « Proposer une commande »](docs/captures/formulaire.png)
+
+La maquette initiale réalisée pour l'atelier 1 reste disponible dans [`docs/maquette/`](docs/maquette/)
+([`maquette.html`](docs/maquette/maquette.html)) ; le site a depuis reçu une nouvelle apparence.
 
 ## Contribuer
 
@@ -419,7 +425,8 @@ schema/                       schéma JSON d'une fiche
 scripts/valider.py            prétraitements : schéma, doublons, commandes dangereuses
 scripts/generer_site.py       génération des pages MkDocs depuis le YAML
 skills/                       skills IA de contribution et de modération
-docs/maquette/                maquette du site
+docs/maquette/                maquette initiale (atelier 1)
+docs/captures/                captures du site actuel
 apparence/                    logo, couleurs (CSS) et formulaire « Proposer une commande » (JS)
 .github/                      workflows CI, commandes GitOps, modèles d'issues et de PR
 ```
