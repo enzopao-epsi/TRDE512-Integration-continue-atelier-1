@@ -1,0 +1,13 @@
+id: linux-rechercher-les-fichiers-modifies-recemment-dans
+outil: linux
+titre: "Rechercher les fichiers modifiés récemment dans un répertoire"
+commande: "find <dossier> -type f -mtime -<jours>"
+explication: |2
+  Liste uniquement les fichiers réguliers (-type f) modifiés il y a moins de N jours (-mtime -N) dans l'arborescence ciblée. Très utile pour repérer les journaux ou fichiers modifiés juste avant un incident.
+exemple: |2
+  $ find /var/log -type f -mtime -1
+  /var/log/syslog
+  /var/log/nginx/access.log
+risque: aucun
+tags: [fichier, diagnostique]
+auteur: enzopao
