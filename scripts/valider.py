@@ -11,13 +11,16 @@ Contrôles effectués, dans l'ordre :
   2. l'id correspond au nom du fichier et l'outil au dossier parent ;
   3. pas de doublon : même id, ou même commande normalisée pour le même outil ;
   4. une commande qui correspond à un motif de scripts/commandes_dangereuses.yaml
-     doit être marquée 'risque: destructif' et porter un avertissement.
+     doit être marquée 'risque: destructif' et porter un avertissement ;
+  5. la commande et l'exemple ne contiennent ni secret (mot de passe, jeton,
+     clé privée) ni adresse IPv4 publique.
 
 Code de sortie 0 si tout est valide, 1 sinon. Les erreurs sont écrites au format
 des annotations GitHub Actions (::error file=...::) pour s'afficher dans la PR.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
 import sys
@@ -30,6 +33,13 @@ RACINE = Path(__file__).resolve().parent.parent
 DOSSIER_FICHES = RACINE / "commandes"
 SCHEMA = json.loads((RACINE / "schema" / "commande.schema.json").read_text(encoding="utf-8"))
 MOTIFS = yaml.safe_load((RACINE / "scripts" / "commandes_dangereuses.yaml").read_text(encoding="utf-8"))["motifs"]
+
+MOTIFS_SECRETS = [
+    ("clé privée PEM détectée", r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    ("jeton API ou clé cloud détecté", r"\b(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b"),
+    ("mot de passe ou jeton en clair", r"\b(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key)\s*[:=]\s*['\"]?[^\s'\"<*]{3,}"),
+    ("identifiants en clair dans une URL", r"://[^:\s/<]+:[^@\s<]{3,}@"),
+]
 
 
 def normaliser(commande: str) -> str:
@@ -74,6 +84,24 @@ def verifier_fiche(fichier: Path, fiche: dict) -> list[str]:
                     "ajouter 'risque: destructif' et un champ 'avertissement'",
                 ))
             break
+    # 5. Secrets et données sensibles (clés, mots de passe, IPv4 publiques)
+    contenu = f"{commande}\n{fiche.get('exemple', '')}"
+    for libelle, regex in MOTIFS_SECRETS:
+        if re.search(regex, contenu, re.IGNORECASE):
+            erreurs.append(erreur(
+                fichier,
+                f"donnée sensible ({libelle}) : remplacer par un placeholder <...> ou une valeur fictive",
+            ))
+    for candidat in re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", contenu):
+        try:
+            ip = ipaddress.ip_address(candidat)
+        except ValueError:
+            continue
+        if ip.is_global:
+            erreurs.append(erreur(
+                fichier,
+                f"adresse IP publique détectée ({candidat}) : utiliser une IP privée (RFC 1918) ou de documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)",
+            ))
     return erreurs
 
 
