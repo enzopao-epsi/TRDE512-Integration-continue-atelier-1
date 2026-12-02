@@ -31,6 +31,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python scripts/valider.py
       - run: python scripts/generer_site.py && mkdocs build --strict
+        env:
+          SITE_URL: https://enzopao-epsi.github.io/TRDE512-Integration-continue-atelier-1/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site

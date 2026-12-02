@@ -117,3 +117,41 @@
   background-color: var(--cheatops-ambre);
   border-color: var(--cheatops-ambre);
 }
+
+/* ---------- Animations ----------
+   Avec navigation.instant, MkDocs Material remplace seulement le contenu de la page
+   (pas de rechargement) : l'animation ci-dessous se rejoue à chaque changement de page. */
+@keyframes cheatops-apparition {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.md-content__inner { animation: cheatops-apparition .35s ease-out both; }
+.md-sidebar__scrollwrap { animation: cheatops-apparition .35s ease-out both; }
+
+/* Cartes, chiffres et fiches qui apparaissent l'un après l'autre */
+.cheatops-chiffres > div, .md-typeset .grid.cards > ul > li { animation: cheatops-apparition .45s ease-out both; }
+.cheatops-chiffres > div:nth-child(2), .md-typeset .grid.cards > ul > li:nth-child(2) { animation-delay: .06s; }
+.cheatops-chiffres > div:nth-child(3), .md-typeset .grid.cards > ul > li:nth-child(3) { animation-delay: .12s; }
+.cheatops-chiffres > div:nth-child(4), .md-typeset .grid.cards > ul > li:nth-child(4) { animation-delay: .18s; }
+.md-typeset .grid.cards > ul > li:nth-child(5) { animation-delay: .24s; }
+
+/* Onglets : soulignement ambre qui glisse sous l'onglet survolé ou actif */
+.md-tabs__link { position: relative; transition: color .2s; }
+.md-tabs__link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -.35rem; height: 2px;
+  background: var(--cheatops-ambre); transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+}
+.md-tabs__link:hover::after, .md-tabs__link--active::after { transform: scaleX(1); }
+
+/* Barre de progression du chargement aux couleurs du site */
+.md-progress { background: var(--cheatops-ambre); }
+
+/* Boutons et liens : transitions douces */
+.md-typeset .md-button { transition: background-color .2s, color .2s, border-color .2s, transform .15s; }
+.md-typeset .md-button:hover { transform: translateY(-1px); }
+.md-typeset details > summary { transition: background-color .2s; }
+
+/* Accessibilité : pas d'animation si l'utilisateur les a désactivées dans son système */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

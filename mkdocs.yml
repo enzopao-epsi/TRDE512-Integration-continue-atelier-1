@@ -3,6 +3,9 @@
 # l'apparence (logo, CSS, JS) vient du dossier apparence/.
 site_name: CheatOps
 site_description: Aide-mémoires de commandes pour admins système et réseau
+# Adresse du site : nécessaire à la navigation sans rechargement (navigation.instant).
+# En local : http://127.0.0.1:8000/ ; en CI, publier-site.yml fournit l'adresse GitHub Pages.
+site_url: !ENV [SITE_URL, "http://127.0.0.1:8000/"]
 repo_url: https://github.com/enzopao-epsi/TRDE512-Integration-continue-atelier-1
 repo_name: CheatOps sur GitHub
 edit_uri: ""
@@ -37,6 +40,7 @@ theme:
         name: Passer en mode sombre
   features:
     - navigation.instant
+    - navigation.instant.progress
     - navigation.tabs
     - navigation.top
     - navigation.footer
