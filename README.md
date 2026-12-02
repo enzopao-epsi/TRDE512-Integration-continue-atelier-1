@@ -72,7 +72,8 @@ ouvrir [`maquette.html`](docs/maquette/maquette.html) dans un navigateur, ou voi
 ## Contribuer
 
 Toutes les contributions passent par Git : il n'y a ni formulaire d'administration ni base de données.
-Trois parcours sont proposés selon l'aisance du contributeur.
+Quatre parcours sont proposés selon l'aisance du contributeur ; tous aboutissent à une pull request,
+qui passe par les mêmes contrôles automatiques et la même relecture.
 
 ### Parcours 1 : pull request (recommandé)
 
@@ -112,7 +113,20 @@ Règles d'une fiche :
 Chaque fiche du site porte un lien **Modifier cette fiche** qui ouvre l'éditeur GitHub.
 GitHub crée automatiquement le fork, la branche et la pull request : idéal pour corriger une coquille.
 
-### Parcours 3 : sans Git, par issue
+### Parcours 3 : formulaire sur le site
+
+La page **Proposer une commande** du site affiche un formulaire (outil, titre, commande, explication,
+exemple, risque, tags, sources). Pendant la saisie, il vérifie les mêmes règles que le schéma et
+fabrique la fiche YAML au bon format, avec un aperçu. Deux boutons :
+
+- **Créer la pull request** : ouvre l'éditeur GitHub avec le fichier `commandes/<outil>/<id>.yaml`
+  déjà rempli ; GitHub crée le fork, la branche et la pull request ;
+- **Proposer sans Git** : ouvre le formulaire d'issue pré-rempli (parcours 4).
+
+Le site restant statique, rien n'est enregistré sans passer par GitHub : la contribution est toujours
+contrôlée par la CI puis relue. Code : [`apparence/javascripts/proposer.js`](apparence/javascripts/proposer.js).
+
+### Parcours 4 : sans Git, par issue
 
 Le formulaire [Proposer une commande](.github/ISSUE_TEMPLATE/proposer-commande.yml) demande l'outil, la commande,
 l'explication, l'exemple et le risque. Un mainteneur (ou un assistant IA avec le skill
@@ -333,6 +347,7 @@ scripts/valider.py            prétraitements : schéma, doublons, commandes dan
 scripts/generer_site.py       génération des pages MkDocs depuis le YAML
 skills/                       skills IA de contribution et de modération
 docs/maquette/                maquette du site
+apparence/                    logo, couleurs (CSS) et formulaire « Proposer une commande » (JS)
 .github/                      workflows CI, commandes GitOps, modèles d'issues et de PR
 ```
 
